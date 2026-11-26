@@ -1,4 +1,6 @@
+/* @path: src/styles.css */
 @import "tailwindcss";
+
 
 html,
 body,
@@ -56,4 +58,10 @@ body {
     filter: blur(0);
     transform: scale(1);
   }
+}
+
+/* ADD to the bottom of src/styles.css (keep everything already there) */
+:root {
+  --pad: clamp(32px, 4.3vw, 84px); /* ONE left margin used by top bar, title, row and hints */
+  --accent: #3b9bff;
 }

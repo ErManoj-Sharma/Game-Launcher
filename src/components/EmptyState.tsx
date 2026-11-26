@@ -1,6 +1,4 @@
-import { PlayButton } from './PlayButton'
-import type { GameWithArt } from '../types'
-
+// @path: src/components/EmptyState.tsx
 interface EmptyStateProps {
   onAdd: () => void
 }
@@ -8,15 +6,15 @@ interface EmptyStateProps {
 export function EmptyState({ onAdd }: EmptyStateProps) {
   return (
     <div className="pointer-events-auto absolute inset-0 z-10 flex flex-col items-center justify-center gap-6">
-      <p className="text-sm font-medium tracking-[0.28em] text-white/50 uppercase">No games yet</p>
+      <p className="text-xl font-semibold text-white/80">No games yet</p>
       <button
         type="button"
         onClick={onAdd}
-        className="rounded-full border border-white/25 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/50"
+        className="inline-flex h-14 cursor-pointer items-center rounded-full border border-sky-300/60 bg-gradient-to-b from-[#3fa0ff] to-[#1556e6] px-10 text-lg font-semibold text-white shadow-[0_0_34px_rgba(59,155,255,0.5)] transition hover:brightness-110"
       >
         Add your first game
       </button>
-      <p className="px-8 text-center text-xs text-white/35">Pick the game's .exe — cover art is fetched from Steam by App ID.</p>
+      <p className="px-8 text-center text-sm text-white/55">Pick the game's .exe — cover art is fetched from Steam by App ID.</p>
     </div>
   )
 }

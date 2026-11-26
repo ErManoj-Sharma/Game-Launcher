@@ -7,25 +7,28 @@ export function Background({ game }: { game: GameWithArt | null }) {
   const posterOnly = !!game && !game.art.hero && !!game.art.poster
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#050b1c]" aria-hidden>
       <AnimatePresence initial={false}>
         {bg && game && (
           <motion.div
             key={game.id}
-            className="absolute inset-0 bg-cover bg-center"
+            className="absolute inset-0 bg-cover"
             style={{
               backgroundImage: `url("${bg}")`,
-              ...(posterOnly ? { filter: 'blur(22px) saturate(1.2)', scale: 1.2 } : { scale: 1.05 }),
+              backgroundPosition: posterOnly ? 'center' : '65% center',
+              ...(posterOnly ? { filter: 'blur(22px) saturate(1.2)', scale: 1.2 } : { scale: 1.03 }),
             }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
           />
         )}
       </AnimatePresence>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0)_40%,rgba(0,0,0,0.7)_100%)]" />
+      {/* left-to-right shade keeps the title readable on any artwork */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#040a1c]/90 via-[#040a1c]/45 to-transparent" />
+      {/* bottom shade for the tile row + key hints */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
     </div>
   )
 }
