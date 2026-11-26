@@ -13,6 +13,7 @@ import {
   clearCustomPoster,
   isPosterPath,
   isValidGameId,
+  replaceCustomPoster,
 } from '../electron/steam-art'
 
 function tmpFile() {
@@ -170,5 +171,37 @@ describe('steam-art', () => {
     expect(isValidGameId('red-dead-redemption')).toBe(true)
     expect(isValidGameId('..\\..\\Desktop\\victim')).toBe(false)
     expect(isValidGameId('a/b')).toBe(false)
+  })
+
+  it('replaceCustomPoster refuses to publish a new poster when the old one is locked', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'custom-'))
+    const source = path.join(dir, 'new.webp')
+    fs.writeFileSync(source, 'new')
+    fs.writeFileSync(path.join(dir, 'rdr-custom.png'), 'old')
+    const unlink = fs.unlinkSync
+    vi.spyOn(fs, 'unlinkSync').mockImplementation((p: Parameters<typeof fs.unlinkSync>[0]) => {
+      if (String(p).endsWith('rdr-custom.png')) {
+        const err = new Error('locked') as NodeJS.ErrnoException
+        err.code = 'EACCES'
+        throw err
+      }
+      return unlink(p)
+    })
+    try {
+      const result = replaceCustomPoster(dir, 'rdr', source)
+      expect(result.ok).toBe(false)
+      expect(findCustomPoster(dir, 'rdr')).toBe(path.join(dir, 'rdr-custom.png'))
+      expect(fs.existsSync(path.join(dir, 'rdr-custom.webp'))).toBe(false)
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('replaceCustomPoster installs a new poster when no file is locked', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'custom-'))
+    const source = path.join(dir, 'new.webp')
+    fs.writeFileSync(source, 'new')
+    expect(replaceCustomPoster(dir, 'rdr', source)).toEqual({ ok: true })
+    expect(findCustomPoster(dir, 'rdr')).toBe(path.join(dir, 'rdr-custom.webp'))
   })
 })

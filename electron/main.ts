@@ -2,17 +2,16 @@ import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'elect
 import path from 'node:path'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { addGame, loadGames, removeGame, touchLastPlayed } from './store'
 import {
   ART_KINDS,
   artFile,
   clearCustomPoster,
-  customPosterFile,
   fetchArt,
   findCustomPoster,
   isPosterPath,
+  replaceCustomPoster,
   isValidGameId,
   missingArt,
 } from './steam-art'
@@ -68,13 +67,7 @@ function setCustomPoster(id: string, sourcePath: string): { ok: boolean; error?:
   }
   try {
     fs.mkdirSync(ASSETS_DIR, { recursive: true })
-    const ext = path.extname(sourcePath).slice(1).toLowerCase()
-    const final = path.join(ASSETS_DIR, customPosterFile(id, ext))
-    const temp = `${final}.tmp-${randomUUID()}`
-    fs.copyFileSync(sourcePath, temp)
-    clearCustomPoster(ASSETS_DIR, id)
-    fs.renameSync(temp, final)
-    return { ok: true }
+    return replaceCustomPoster(ASSETS_DIR, id, sourcePath)
   } catch (err) {
     return { ok: false, error: `Could not save poster: ${(err as Error).message}` }
   }

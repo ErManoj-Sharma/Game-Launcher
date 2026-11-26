@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { randomUUID } from 'node:crypto'
 import type { ArtKind } from '../src/types'
 
 const BASE = 'https://cdn.cloudflare.steamstatic.com/steam/apps'
@@ -28,6 +29,23 @@ export function isValidGameId(id: string): boolean {
 
 export function isPosterPath(file: string): boolean {
   return CUSTOM_POSTER_EXTS.includes(path.extname(file).slice(1).toLowerCase())
+}
+
+export function replaceCustomPoster(
+  dir: string,
+  id: string,
+  sourcePath: string
+): { ok: boolean; error?: string } {
+  const ext = path.extname(sourcePath).slice(1).toLowerCase()
+  const final = path.join(dir, customPosterFile(id, ext))
+  const temp = `${final}.tmp-${randomUUID()}`
+  fs.copyFileSync(sourcePath, temp)
+  if (!clearCustomPoster(dir, id) || findCustomPoster(dir, id)) {
+    fs.unlinkSync(temp)
+    return { ok: false, error: 'Could not replace the poster — the old file is in use.' }
+  }
+  fs.renameSync(temp, final)
+  return { ok: true }
 }
 
 export function findCustomPoster(dir: string, id: string): string | null {
