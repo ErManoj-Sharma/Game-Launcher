@@ -26,14 +26,13 @@ export function PlayButton({ disabled, launching, onPlay, onOptions }: PlayButto
 
       <button
         type="button"
-        aria-label="Game options"
+        aria-label="Remove game"
+        title="Remove game"
         onClick={onOptions}
         className="flex h-[clamp(48px,6vh,60px)] w-[clamp(48px,6vh,60px)] cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25"
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="5" cy="12" r="2" />
-          <circle cx="12" cy="12" r="2" />
-          <circle cx="19" cy="12" r="2" />
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v6M14 11v6" />
         </svg>
       </button>
     </div>

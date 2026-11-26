@@ -2,15 +2,13 @@
 import { useEffect, useState } from 'react'
 
 interface TopBarProps {
-  onSearch: () => void
-  onSettings: () => void
   onQuit: () => void
 }
 
 const iconBtn =
   'pointer-events-auto flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-[#10224a]/70 text-white backdrop-blur-md transition-colors hover:bg-[#1b3470]/80'
 
-export function TopBar({ onSearch, onSettings, onQuit }: TopBarProps) {
+export function TopBar({ onQuit }: TopBarProps) {
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
@@ -45,18 +43,6 @@ export function TopBar({ onSearch, onSettings, onQuit }: TopBarProps) {
       </div>
 
       <div className="flex items-center gap-3">
-        <button type="button" aria-label="Search" onClick={onSearch} className={iconBtn}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        </button>
-        <button type="button" aria-label="Settings" onClick={onSettings} className={iconBtn}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-          </svg>
-        </button>
         <button type="button" aria-label="Quit launcher" onClick={onQuit} className={iconBtn}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M12 3v9" />

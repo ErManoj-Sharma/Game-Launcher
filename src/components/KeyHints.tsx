@@ -15,6 +15,12 @@ export function KeyHints() {
       <span className={item}>
         <span className={cap}>Esc</span>Exit
       </span>
+      <span className={item}>
+        <span className={cap}>A</span>Add
+      </span>
+      <span className={item}>
+        <span className={cap}>Shift+Del</span>Remove
+      </span>
     </footer>
   )
 }

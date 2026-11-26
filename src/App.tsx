@@ -94,11 +94,7 @@ export default function App() {
     <div className="relative h-full w-full overflow-hidden bg-black text-white select-none" onWheel={onWheel}>
       <Background game={game} />
 
-      <TopBar
-        onSearch={() => setToast('Search is coming soon.')}
-        onSettings={() => setToast('Settings are coming soon.')}
-        onQuit={() => void window.api.quit()}
-      />
+      <TopBar onQuit={() => void window.api.quit()} />
 
       <Stage game={game} launching={launching} onPlay={(g) => void play(g)} onOptions={askRemove} />
 
@@ -115,7 +111,7 @@ export default function App() {
         />
       )}
 
-      <KeyHints />
+      {games.length > 0 && <KeyHints />}
 
       {toast && (
         <div className="pointer-events-none absolute top-24 left-1/2 z-50 -translate-x-1/2 rounded-full border border-white/15 bg-[#0d1a3a]/95 px-6 py-3 text-sm text-white backdrop-blur-md">
