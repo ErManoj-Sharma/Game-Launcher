@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import type { GameWithArt } from '../types'
 
 /** One fixed size for every tile (including "Add game") */
-const TILE = 'w-[clamp(200px,19vw,340px)] aspect-video'
+const TILE = 'w-[clamp(128px,10.5vw,208px)] aspect-video'
 
 interface TileProps {
   game: GameWithArt
@@ -44,7 +44,7 @@ function Tile({ game, focused, onHover, onSelect, onPlay }: TileProps) {
   return (
     <div
       ref={ref}
-      className={`flex shrink-0 flex-col items-center gap-3.5 ${TILE.split(' ')[0]}`}
+      className={`flex shrink-0 flex-col items-center gap-2.5 ${TILE.split(' ')[0]}`}
       onMouseEnter={() => onHover(game)}
       onDoubleClick={() => onPlay(game)}
     >
@@ -84,7 +84,7 @@ function Tile({ game, focused, onHover, onSelect, onPlay }: TileProps) {
       <button
         type="button"
         onClick={() => onSelect(game)}
-        className={`max-w-full truncate text-[clamp(13px,1vw,17px)] transition-colors ${focused ? 'mt-1.5 font-bold text-white' : 'font-medium text-white/75 hover:text-white'
+        className={`max-w-full truncate text-[clamp(11px,0.85vw,14px)] transition-colors ${focused ? 'mt-1 font-bold text-white' : 'font-medium text-white/75 hover:text-white'
           }`}
       >
         {game.name}
@@ -95,8 +95,8 @@ function Tile({ game, focused, onHover, onSelect, onPlay }: TileProps) {
 
 export function GameRow({ games, index, onHover, onSelect, onPlay, onAdd }: GameRowProps) {
   return (
-    <div className="pointer-events-none absolute right-0 bottom-[11vh] left-[calc(var(--pad)-14px)] z-20">
-      <div className="no-scrollbar pointer-events-auto flex items-start gap-[clamp(20px,2vw,36px)] overflow-x-auto px-3.5 pt-6 pb-3">
+    <div className="pointer-events-none absolute right-0 bottom-[8vh] left-[calc(var(--pad)-14px)] z-20">
+      <div className="no-scrollbar pointer-events-auto flex items-start gap-[clamp(14px,1.4vw,24px)] overflow-x-auto px-3.5 pt-4 pb-2">
         {games.map((game, i) => (
           <Tile
             key={game.id}
@@ -112,10 +112,10 @@ export function GameRow({ games, index, onHover, onSelect, onPlay, onAdd }: Game
           type="button"
           onClick={onAdd}
           aria-label="Add game"
-          className={`flex ${TILE} shrink-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-white/40 bg-[#0d1a3a]/50 text-white backdrop-blur-sm transition-colors hover:border-white/70 hover:bg-[#13244d]/60`}
+          className={`flex ${TILE} shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/40 bg-[#0d1a3a]/50 text-white backdrop-blur-sm transition-colors hover:border-white/70 hover:bg-[#13244d]/60`}
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1b3470]/70 text-3xl leading-none">+</span>
-          <span className="text-[clamp(13px,1vw,17px)] font-semibold">Add Game</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1b3470]/70 text-2xl leading-none">+</span>
+          <span className="text-[clamp(11px,0.85vw,14px)] font-semibold">Add Game</span>
         </button>
       </div>
     </div>
