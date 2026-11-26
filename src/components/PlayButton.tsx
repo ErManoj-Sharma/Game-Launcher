@@ -1,3 +1,4 @@
+// @path: src/components/PlayButton.tsx
 import { motion } from 'framer-motion'
 import type { GameWithArt } from '../types'
 

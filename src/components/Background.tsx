@@ -1,3 +1,4 @@
+// @path: src/components/Background.tsx
 import { motion, AnimatePresence } from 'framer-motion'
 import type { GameWithArt } from '../types'
 

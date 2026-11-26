@@ -1,3 +1,4 @@
+// @path: src/components/Stage.tsx
 import { PlayButton } from './PlayButton'
 import type { GameWithArt } from '../types'
 
