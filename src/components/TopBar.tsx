@@ -39,7 +39,7 @@ export function TopBar({ onQuit }: TopBarProps) {
           <circle cx="29.5" cy="13.5" r="1.9" fill="#fff" />
         </svg>
         <span className="h-9 w-px bg-white/20" />
-        <span className="text-[clamp(22px,2vw,32px)] font-semibold tracking-tight text-white">Game Launcher</span>
+        <span className="text-[clamp(22px,2vw,32px)] font-semibold tracking-tight text-white">Game launcher</span>
       </div>
 
       <div className="flex items-center gap-3">

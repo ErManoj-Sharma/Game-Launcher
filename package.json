@@ -14,11 +14,12 @@
     "test": "vitest run",
     "fetch-art": "node scripts/fetch-art.mjs",
     "package:win": "npm run build:app && electron-builder --win --dir",
+    "package:installer": "npm run build:app && electron-builder --win nsis",
     "dist": "electron-builder --win"
   },
   "build": {
     "appId": "com.manoj.gamelauncher",
-    "productName": "Game Launcher",
+    "productName": "Game launcher",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -37,12 +38,14 @@
     ],
     "win": {
       "target": [
-        "dir"
+        "dir",
+        "nsis"
       ],
       "defaultArch": "x64"
     },
     "nsis": {
-      "oneClick": true,
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
