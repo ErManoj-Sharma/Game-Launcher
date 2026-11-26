@@ -10,12 +10,13 @@ export interface Game {
   lastPlayed?: number
 }
 
-export type GameWithArt = Game & { art: Partial<Record<ArtKind, string>> }
+export type GameWithArt = Game & { art: Partial<Record<ArtKind, string>>; customPoster?: boolean }
 
 export interface AddGameInput {
   name: string
   exePath: string
   steamAppId?: number
+  posterPath?: string
 }
 
 export interface PlayResult {
@@ -35,6 +36,10 @@ export interface Api {
   removeGame(id: string): Promise<boolean>
   playGame(id: string): Promise<PlayResult>
   pickExe(): Promise<string | null>
+  pickPoster(): Promise<string | null>
+  setPoster(id: string, path: string): Promise<{ ok: boolean; error?: string }>
+  clearPoster(id: string): Promise<boolean>
+  openGameLocation(id: string): Promise<PlayResult>
   findSteamId(name: string): Promise<void>
   getIcon(exePath: string): Promise<string | null>
   toggleFullscreen(): Promise<void>

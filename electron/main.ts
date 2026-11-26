@@ -2,9 +2,20 @@ import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'elect
 import path from 'node:path'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { addGame, loadGames, removeGame, touchLastPlayed } from './store'
-import { ART_KINDS, artFile, fetchArt, missingArt } from './steam-art'
+import {
+  ART_KINDS,
+  artFile,
+  clearCustomPoster,
+  customPosterFile,
+  fetchArt,
+  findCustomPoster,
+  isPosterPath,
+  isValidGameId,
+  missingArt,
+} from './steam-art'
 import type { AddGameInput, ArtKind, Game, GameWithArt } from '../src/types'
 
 app.setName('GameLauncher')
@@ -29,11 +40,44 @@ function artFor(id: string): Partial<Record<ArtKind, string>> {
     const file = artFile(id, kind)
     if (fs.existsSync(path.join(ASSETS_DIR, file))) art[kind] = `gl-asset://assets/${file}`
   }
+  const custom = findCustomPoster(ASSETS_DIR, id)
+  if (custom) {
+    const url = `gl-asset://assets/${path.basename(custom)}`
+    art.poster = url
+    art.hero = url
+  }
   return art
 }
 
 function withArt(game: Game): GameWithArt {
-  return { ...game, art: artFor(game.id) }
+  return {
+    ...game,
+    art: artFor(game.id),
+    ...(findCustomPoster(ASSETS_DIR, game.id) ? { customPoster: true } : {}),
+  }
+}
+
+function knownGame(id: string): boolean {
+  return isValidGameId(id) && loadGames(GAMES_FILE).some((g) => g.id === id)
+}
+
+function setCustomPoster(id: string, sourcePath: string): { ok: boolean; error?: string } {
+  if (!knownGame(id)) return { ok: false, error: 'Unknown game.' }
+  if (typeof sourcePath !== 'string' || !isPosterPath(sourcePath) || !fs.existsSync(sourcePath)) {
+    return { ok: false, error: 'Choose a PNG, JPG, or WebP image.' }
+  }
+  try {
+    fs.mkdirSync(ASSETS_DIR, { recursive: true })
+    const ext = path.extname(sourcePath).slice(1).toLowerCase()
+    const final = path.join(ASSETS_DIR, customPosterFile(id, ext))
+    const temp = `${final}.tmp-${randomUUID()}`
+    fs.copyFileSync(sourcePath, temp)
+    clearCustomPoster(ASSETS_DIR, id)
+    fs.renameSync(temp, final)
+    return { ok: true }
+  } catch (err) {
+    return { ok: false, error: `Could not save poster: ${(err as Error).message}` }
+  }
 }
 
 function getGames(): GameWithArt[] {
@@ -94,6 +138,16 @@ function registerIpc(): void {
     return canceled || !filePaths.length ? null : filePaths[0]
   })
 
+  ipcMain.handle('dialog:pickPoster', async () => {
+    if (!win) return null
+    const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+      title: 'Choose a poster image',
+      properties: ['openFile'],
+      filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+    })
+    return canceled || !filePaths.length ? null : filePaths[0]
+  })
+
   ipcMain.handle('games:add', (_event, input: AddGameInput) => {
     const name = typeof input?.name === 'string' ? input.name.trim() : ''
     const exePath = typeof input?.exePath === 'string' ? input.exePath : ''
@@ -101,8 +155,22 @@ function registerIpc(): void {
     if (!exePath || !fs.existsSync(exePath)) return { ok: false, error: 'That .exe could not be found.' }
 
     const game = addGame(GAMES_FILE, { name, exePath, steamAppId: input.steamAppId })
+    if (input.posterPath) setCustomPoster(game.id, input.posterPath)
     if (game.steamAppId) fetchArtInBackground(game.id, game.steamAppId)
     return { ok: true, game: withArt(game) }
+  })
+
+  ipcMain.handle('games:setPoster', (_event, id: string, posterPath: string) => {
+    const result = setCustomPoster(id, posterPath)
+    if (result.ok) win?.webContents.send('games:changed')
+    return result
+  })
+
+  ipcMain.handle('games:clearPoster', (_event, id: string) => {
+    if (!knownGame(id)) return false
+    const ok = clearCustomPoster(ASSETS_DIR, id) && !findCustomPoster(ASSETS_DIR, id)
+    if (ok) win?.webContents.send('games:changed')
+    return ok
   })
 
   ipcMain.handle('games:remove', (_event, id: string) => {
@@ -143,6 +211,20 @@ function registerIpc(): void {
     touchLastPlayed(GAMES_FILE, id)
     setTimeout(() => win?.minimize(), 800)
     return { ok: true }
+  })
+
+  ipcMain.handle('games:openLocation', async (_event, id: string) => {
+    const game = loadGames(GAMES_FILE).find((g) => g.id === id)
+    if (!game) return { ok: false, error: 'That game is no longer in the list.' }
+    if (!fs.existsSync(game.exePath)) {
+      return { ok: false, error: `${path.basename(game.exePath)} not found — it may have moved.` }
+    }
+    try {
+      await shell.showItemInFolder(game.exePath)
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: `Could not open the folder: ${(err as Error).message}` }
+    }
   })
 
   ipcMain.handle('steam:findId', (_event, name: string) => {

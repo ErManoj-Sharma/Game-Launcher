@@ -8,6 +8,9 @@ interface StageProps {
   launching: boolean
   onPlay: (game: GameWithArt) => void
   onOptions: (game: GameWithArt) => void
+  onSetPoster: (game: GameWithArt) => void
+  onClearPoster: (game: GameWithArt) => void
+  onOpenLocation: (game: GameWithArt) => void
 }
 
 function lastPlayedLabel(ts?: number): string {
@@ -20,7 +23,7 @@ function lastPlayedLabel(ts?: number): string {
   return `Last Played ${days} Days Ago`
 }
 
-export function Stage({ game, launching, onPlay, onOptions }: StageProps) {
+export function Stage({ game, launching, onPlay, onOptions, onSetPoster, onClearPoster, onOpenLocation }: StageProps) {
   if (!game) return null
 
   return (
@@ -50,7 +53,16 @@ export function Stage({ game, launching, onPlay, onOptions }: StageProps) {
           <span className="truncate">{game.exePath}</span>
         </p>
 
-        <PlayButton disabled={launching} launching={launching} onPlay={() => onPlay(game)} onOptions={() => onOptions(game)} />
+        <PlayButton
+          disabled={launching}
+          launching={launching}
+          onPlay={() => onPlay(game)}
+          onOptions={() => onOptions(game)}
+          onPoster={() => onSetPoster(game)}
+          onClearPoster={() => onClearPoster(game)}
+          onOpenLocation={() => onOpenLocation(game)}
+          customPoster={!!game.customPoster}
+        />
       </motion.div>
     </main>
   )

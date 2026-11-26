@@ -3,7 +3,17 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { loadGames, saveGames, slugify, makeId, addGame, removeGame, touchLastPlayed } from '../electron/store'
-import { artUrls, fetchArt, missingArt, ART_KINDS, artFile } from '../electron/steam-art'
+import {
+  artUrls,
+  fetchArt,
+  missingArt,
+  ART_KINDS,
+  artFile,
+  findCustomPoster,
+  clearCustomPoster,
+  isPosterPath,
+  isValidGameId,
+} from '../electron/steam-art'
 
 function tmpFile() {
   return path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'store-')), 'data', 'games.json')
@@ -118,5 +128,47 @@ describe('steam-art', () => {
     expect(result.ok).toBe(false)
     expect(result.errors).toHaveLength(3)
     expect(missingArt(dir, 'rdr')).toEqual(ART_KINDS)
+  })
+
+  it('findCustomPoster returns the custom file when present and null otherwise', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'custom-'))
+    expect(findCustomPoster(dir, 'red-dead-redemption')).toBeNull()
+    const file = path.join(dir, 'red-dead-redemption-custom.png')
+    fs.writeFileSync(file, 'x')
+    expect(findCustomPoster(dir, 'red-dead-redemption')).toBe(file)
+  })
+
+  it('clearCustomPoster removes every extension variant and reports success', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'custom-'))
+    for (const ext of ['png', 'jpg']) fs.writeFileSync(path.join(dir, `rdr-custom.${ext}`), 'x')
+    expect(clearCustomPoster(dir, 'rdr')).toBe(true)
+    expect(findCustomPoster(dir, 'rdr')).toBeNull()
+    expect(clearCustomPoster(dir, 'rdr')).toBe(true)
+  })
+
+  it('clearCustomPoster reports failure when a file is locked', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'custom-'))
+    vi.spyOn(fs, 'unlinkSync').mockImplementationOnce(() => {
+      const err = new Error('locked') as NodeJS.ErrnoException
+      err.code = 'EACCES'
+      throw err
+    })
+    try {
+      expect(clearCustomPoster(dir, 'rdr')).toBe(false)
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('isPosterPath accepts uppercase image extensions and rejects others', () => {
+    expect(isPosterPath('poster.PNG')).toBe(true)
+    expect(isPosterPath('C:\\art\\poster.webp')).toBe(true)
+    expect(isPosterPath('poster.exe')).toBe(false)
+  })
+
+  it('isValidGameId accepts slugs and rejects path-like ids', () => {
+    expect(isValidGameId('red-dead-redemption')).toBe(true)
+    expect(isValidGameId('..\\..\\Desktop\\victim')).toBe(false)
+    expect(isValidGameId('a/b')).toBe(false)
   })
 })

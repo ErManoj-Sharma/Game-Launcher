@@ -11,6 +11,7 @@ export function AddGameModal({ open, onClose, onSaved }: AddGameModalProps) {
   const [exe, setExe] = useState('')
   const [name, setName] = useState('')
   const [appId, setAppId] = useState('')
+  const [posterPath, setPosterPath] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -19,6 +20,7 @@ export function AddGameModal({ open, onClose, onSaved }: AddGameModalProps) {
       setExe('')
       setName('')
       setAppId('')
+      setPosterPath('')
       setError(null)
       setSaving(false)
     }
@@ -42,7 +44,12 @@ export function AddGameModal({ open, onClose, onSaved }: AddGameModalProps) {
       return
     }
     setSaving(true)
-    const res = await window.api.addGame({ name: name.trim(), exePath: exe, steamAppId: appId.trim() ? Number(appId.trim()) : undefined })
+    const res = await window.api.addGame({
+      name: name.trim(),
+      exePath: exe,
+      steamAppId: appId.trim() ? Number(appId.trim()) : undefined,
+      posterPath: posterPath || undefined,
+    })
     setSaving(false)
     if (!res.ok) {
       setError(res.error ?? 'Could not add the game.')
@@ -106,6 +113,25 @@ export function AddGameModal({ open, onClose, onSaved }: AddGameModalProps) {
               onClick={() => void window.api.findSteamId(name)}
             >
               Find ID
+            </button>
+          </span>
+        </label>
+        <label className="mt-4 block text-xs font-semibold tracking-[0.16em] text-white/50 uppercase">
+          Custom poster
+          <span className="mt-1 block font-normal tracking-normal normal-case text-white/35">optional — used for the card and background</span>
+          <span className="mt-2 flex gap-2">
+            <input
+              readOnly
+              value={posterPath}
+              placeholder="No custom poster — use default art"
+              className="w-full rounded-lg border border-white/12 bg-[#0c0e12] px-3 py-2.5 text-sm text-white outline-none"
+            />
+            <button
+              type="button"
+              className="shrink-0 rounded-full border border-white/20 px-4 py-2.5 text-sm text-white"
+              onClick={() => void window.api.pickPoster().then((picked) => picked && setPosterPath(picked))}
+            >
+              Browse…
             </button>
           </span>
         </label>

@@ -63,6 +63,23 @@ export default function App() {
     setModal('remove')
   }
 
+  const setPoster = async (g: GameWithArt) => {
+    const picked = await window.api.pickPoster()
+    if (!picked) return
+    const res = await window.api.setPoster(g.id, picked)
+    if (!res.ok) setToast(res.error ?? 'Could not set the poster.')
+  }
+
+  const clearPoster = async (g: GameWithArt) => {
+    const ok = await window.api.clearPoster(g.id)
+    if (!ok) setToast('Could not restore default art.')
+  }
+
+  const openLocation = async (g: GameWithArt) => {
+    const res = await window.api.openGameLocation(g.id)
+    if (!res.ok) setToast(res.error ?? 'Could not open the game location.')
+  }
+
   useKeyboardNav({
     enabled: modal === null,
     count: games.length,
@@ -96,7 +113,15 @@ export default function App() {
 
       <TopBar onQuit={() => void window.api.quit()} />
 
-      <Stage game={game} launching={launching} onPlay={(g) => void play(g)} onOptions={askRemove} />
+      <Stage
+        game={game}
+        launching={launching}
+        onPlay={(g) => void play(g)}
+        onOptions={askRemove}
+        onSetPoster={(g) => void setPoster(g)}
+        onClearPoster={(g) => void clearPoster(g)}
+        onOpenLocation={(g) => void openLocation(g)}
+      />
 
       {games.length === 0 ? (
         <EmptyState onAdd={() => setModal('add')} />

@@ -16,6 +16,40 @@ export function artFile(id: string, kind: ArtKind): string {
   return `${id}-${kind}.${kind === 'logo' ? 'png' : 'jpg'}`
 }
 
+export const CUSTOM_POSTER_EXTS = ['png', 'jpg', 'jpeg', 'webp']
+
+export function customPosterFile(id: string, ext: string): string {
+  return `${id}-custom.${ext.toLowerCase()}`
+}
+
+export function isValidGameId(id: string): boolean {
+  return typeof id === 'string' && /^[a-z0-9-]+$/.test(id)
+}
+
+export function isPosterPath(file: string): boolean {
+  return CUSTOM_POSTER_EXTS.includes(path.extname(file).slice(1).toLowerCase())
+}
+
+export function findCustomPoster(dir: string, id: string): string | null {
+  for (const ext of CUSTOM_POSTER_EXTS) {
+    const file = path.join(dir, customPosterFile(id, ext))
+    if (fs.existsSync(file)) return file
+  }
+  return null
+}
+
+export function clearCustomPoster(dir: string, id: string): boolean {
+  let ok = true
+  for (const ext of CUSTOM_POSTER_EXTS) {
+    try {
+      fs.unlinkSync(path.join(dir, customPosterFile(id, ext)))
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') ok = false
+    }
+  }
+  return ok
+}
+
 export function artUrls(appid: number): Record<ArtKind, string> {
   return {
     poster: `${BASE}/${appid}/${REMOTE.poster}`,

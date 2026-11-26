@@ -7,6 +7,11 @@ contextBridge.exposeInMainWorld('api', {
   removeGame: (id: string): Promise<boolean> => ipcRenderer.invoke('games:remove', id),
   playGame: (id: string): Promise<PlayResult> => ipcRenderer.invoke('games:play', id),
   pickExe: (): Promise<string | null> => ipcRenderer.invoke('dialog:pickExe'),
+  pickPoster: (): Promise<string | null> => ipcRenderer.invoke('dialog:pickPoster'),
+  setPoster: (id: string, posterPath: string): Promise<{ ok: boolean; error?: string }> =>
+    ipcRenderer.invoke('games:setPoster', id, posterPath),
+  clearPoster: (id: string): Promise<boolean> => ipcRenderer.invoke('games:clearPoster', id),
+  openGameLocation: (id: string): Promise<PlayResult> => ipcRenderer.invoke('games:openLocation', id),
   findSteamId: (name: string): Promise<void> => ipcRenderer.invoke('steam:findId', name),
   getIcon: (exePath: string): Promise<string | null> => ipcRenderer.invoke('game:icon', exePath),
   toggleFullscreen: (): Promise<void> => ipcRenderer.invoke('window:toggleFullscreen'),
