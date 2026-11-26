@@ -1,0 +1,28 @@
+{
+  "games": [
+    {
+      "id": "red-dead-redemption",
+      "name": "Red Dead Redemption",
+      "exePath": "D:\\games\\RDR1-SteamRIP.com\\Red Dead Redemption\\RDR.exe",
+      "steamAppId": 2668510
+    },
+    {
+      "id": "call-of-duty-modern-warfare-3",
+      "name": "Call of Duty: Modern Warfare 3",
+      "exePath": "D:\\games\\Call-of-Duty-Modern-Warfare-3-SteamRIP.com\\Call of Duty - Modern Warfare 3\\iw5sp.exe",
+      "steamAppId": 42680
+    },
+    {
+      "id": "god-of-war-ragnarok",
+      "name": "God of War Ragnarök",
+      "exePath": "E:\\Games\\God-of-War-R-SteamRIP.com\\God of War Ragnarok\\GoWR.exe",
+      "steamAppId": 2322010
+    },
+    {
+      "id": "hot-wheels-unleashed-2",
+      "name": "Hot Wheels Unleashed 2",
+      "exePath": "E:\\Games\\HOT-WHEELS-UNLEASHED-2-T-SteamRIP.com\\Hot Wheels Unleashed 2\\hotwheels2.exe",
+      "steamAppId": 2051120
+    }
+  ]
+}

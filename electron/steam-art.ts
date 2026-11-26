@@ -1,0 +1,65 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import type { ArtKind } from '../src/types'
+
+const BASE = 'https://cdn.cloudflare.steamstatic.com/steam/apps'
+
+const REMOTE: Record<ArtKind, string> = {
+  poster: 'library_600x900.jpg',
+  logo: 'logo.png',
+  hero: 'library_hero.jpg',
+}
+
+export const ART_KINDS: ArtKind[] = ['poster', 'logo', 'hero']
+
+export function artFile(id: string, kind: ArtKind): string {
+  return `${id}-${kind}.${kind === 'logo' ? 'png' : 'jpg'}`
+}
+
+export function artUrls(appid: number): Record<ArtKind, string> {
+  return {
+    poster: `${BASE}/${appid}/${REMOTE.poster}`,
+    logo: `${BASE}/${appid}/${REMOTE.logo}`,
+    hero: `${BASE}/${appid}/${REMOTE.hero}`,
+  }
+}
+
+export function missingArt(dir: string, id: string): ArtKind[] {
+  return ART_KINDS.filter((kind) => !fs.existsSync(path.join(dir, artFile(id, kind))))
+}
+
+export interface FetchArtResult {
+  ok: boolean
+  downloaded: string[]
+  errors: string[]
+}
+
+export async function fetchArt(
+  appid: number,
+  dir: string,
+  id: string,
+  { fetchImpl = fetch, timeoutMs = 20000 }: { fetchImpl?: typeof fetch; timeoutMs?: number } = {}
+): Promise<FetchArtResult> {
+  const urls = artUrls(appid)
+  const downloaded: string[] = []
+  const errors: string[] = []
+  await fs.promises.mkdir(dir, { recursive: true })
+
+  for (const kind of ART_KINDS) {
+    const file = artFile(id, kind)
+    const dest = path.join(dir, file)
+    if (fs.existsSync(dest)) continue
+    try {
+      const res = await fetchImpl(urls[kind], { signal: AbortSignal.timeout(timeoutMs) })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const buf = Buffer.from(await res.arrayBuffer())
+      if (!buf.length) throw new Error('empty response')
+      await fs.promises.writeFile(dest, buf)
+      downloaded.push(file)
+    } catch (err) {
+      errors.push(`${file}: ${(err as Error).message}`)
+    }
+  }
+
+  return { ok: errors.length === 0, downloaded, errors }
+}

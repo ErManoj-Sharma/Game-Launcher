@@ -1,0 +1,67 @@
+{
+  "name": "game-launcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PS5-style game launcher for Windows",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:electron": "esbuild electron/main.ts electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outdir=dist-electron",
+    "build:app": "npm run build && npm run build:electron",
+    "typecheck": "tsc --noEmit",
+    "start": "npm run build:app && electron .",
+    "test": "vitest run",
+    "fetch-art": "node scripts/fetch-art.mjs",
+    "package:win": "npm run build:app && electron-builder --win --dir",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.manoj.gamelauncher",
+    "productName": "Game Launcher",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json",
+      "!**/node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "data",
+        "to": "seed"
+      }
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "defaultArch": "x64"
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^38.0.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "framer-motion": "^14.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
