@@ -62,6 +62,14 @@ export function addGame(file: string, input: AddGameInput): Game {
   return game
 }
 
+export function validateUpdateInput(input: UpdateGameInput): string | null {
+  if (typeof input?.name !== 'string' || !input.name.trim()) return 'Give the game a name.'
+  if (typeof input?.exePath !== 'string' || !input.exePath || !fs.existsSync(input.exePath)) {
+    return 'That .exe could not be found.'
+  }
+  return null
+}
+
 export function updateGame(file: string, input: UpdateGameInput): Game | null {
   const games = loadGames(file)
   const game = games.find((g) => g.id === input.id)

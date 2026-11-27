@@ -1,9 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { AddGameInput, AddResult, GameWithArt, PlayResult } from '../src/types'
+import type { AddGameInput, AddResult, GameWithArt, PlayResult, UpdateGameInput } from '../src/types'
 
 contextBridge.exposeInMainWorld('api', {
   getGames: (): Promise<GameWithArt[]> => ipcRenderer.invoke('games:get'),
   addGame: (input: AddGameInput): Promise<AddResult> => ipcRenderer.invoke('games:add', input),
+  updateGame: (input: UpdateGameInput): Promise<AddResult> => ipcRenderer.invoke('games:update', input),
   removeGame: (id: string): Promise<boolean> => ipcRenderer.invoke('games:remove', id),
   playGame: (id: string): Promise<PlayResult> => ipcRenderer.invoke('games:play', id),
   pickExe: (): Promise<string | null> => ipcRenderer.invoke('dialog:pickExe'),

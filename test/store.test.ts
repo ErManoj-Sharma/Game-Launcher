@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { loadGames, saveGames, slugify, makeId, addGame, removeGame, touchLastPlayed, updateGame } from '../electron/store'
+import { loadGames, saveGames, slugify, makeId, addGame, removeGame, touchLastPlayed, updateGame, validateUpdateInput } from '../electron/store'
 import type { Game } from '../src/types'
 import {
   artUrls,
@@ -96,6 +96,18 @@ describe('store', () => {
     const game = addGame(file, { name: 'X', exePath: 'C:\\x.exe', steamAppId: 5 })
     expect(updateGame(file, { id: game.id, name: 'X', exePath: 'C:\\x.exe', steamAppId: undefined })).toEqual({ id: 'x', name: 'X', exePath: 'C:\\x.exe' })
     expect(updateGame(file, { id: 'nope', name: 'Y', exePath: 'C:\\y.exe' })).toBeNull()
+  })
+
+  it('validateUpdateInput accepts a real exe path', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-'))
+    const exe = path.join(dir, 'game.exe')
+    fs.writeFileSync(exe, 'x')
+    expect(validateUpdateInput({ id: 'game', name: 'Game', exePath: exe })).toBeNull()
+  })
+
+  it('validateUpdateInput rejects a blank name and a missing exe', () => {
+    expect(validateUpdateInput({ id: 'game', name: '  ', exePath: 'C:\\real.exe' })).toBe('Give the game a name.')
+    expect(validateUpdateInput({ id: 'game', name: 'Game', exePath: '' })).toBe('That .exe could not be found.')
   })
 
   it('touchLastPlayed updates only the targeted game', () => {

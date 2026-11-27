@@ -40,6 +40,7 @@ export interface AddResult {
 export interface Api {
   getGames(): Promise<GameWithArt[]>
   addGame(input: AddGameInput): Promise<AddResult>
+  updateGame(input: UpdateGameInput): Promise<AddResult>
   removeGame(id: string): Promise<boolean>
   playGame(id: string): Promise<PlayResult>
   pickExe(): Promise<string | null>

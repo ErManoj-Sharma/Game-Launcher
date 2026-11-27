@@ -3,10 +3,11 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { addGame, loadGames, removeGame, touchLastPlayed } from './store'
+import { addGame, loadGames, removeGame, touchLastPlayed, updateGame, validateUpdateInput } from './store'
 import {
   ART_KINDS,
   artFile,
+  clearArt,
   clearCustomPoster,
   fetchArt,
   findCustomPoster,
@@ -15,7 +16,7 @@ import {
   isValidGameId,
   missingArt,
 } from './steam-art'
-import type { AddGameInput, ArtKind, Game, GameWithArt } from '../src/types'
+import type { AddGameInput, ArtKind, Game, GameWithArt, UpdateGameInput } from '../src/types'
 
 app.setName('GameLauncher')
 
@@ -150,6 +151,23 @@ function registerIpc(): void {
     const game = addGame(GAMES_FILE, { name, exePath, steamAppId: input.steamAppId })
     if (input.posterPath) setCustomPoster(game.id, input.posterPath)
     if (game.steamAppId) fetchArtInBackground(game.id, game.steamAppId)
+    return { ok: true, game: withArt(game) }
+  })
+
+  ipcMain.handle('games:update', (_event, input: UpdateGameInput) => {
+    const id = typeof input?.id === 'string' ? input.id : ''
+    if (!knownGame(id)) return { ok: false, error: 'That game is no longer in the list.' }
+    const error = validateUpdateInput(input)
+    if (error) return { ok: false, error }
+
+    const before = loadGames(GAMES_FILE).find((g) => g.id === id)
+    const game = updateGame(GAMES_FILE, input)
+    if (!game) return { ok: false, error: 'That game is no longer in the list.' }
+    if (before?.steamAppId !== game.steamAppId) {
+      clearArt(ASSETS_DIR, id)
+      if (game.steamAppId) fetchArtInBackground(id, game.steamAppId)
+    }
+    win?.webContents.send('games:changed')
     return { ok: true, game: withArt(game) }
   })
 
