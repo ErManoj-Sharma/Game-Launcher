@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import type { AddGameInput, Game } from '../src/types'
+import type { AddGameInput, Game, UpdateGameInput } from '../src/types'
 
 function isGame(value: unknown): value is Game {
   const g = value as Partial<Game> | null
@@ -60,6 +60,19 @@ export function addGame(file: string, input: AddGameInput): Game {
   games.push(game)
   saveGames(file, games)
   return game
+}
+
+export function updateGame(file: string, input: UpdateGameInput): Game | null {
+  const games = loadGames(file)
+  const game = games.find((g) => g.id === input.id)
+  if (!game) return null
+  game.name = String(input.name).trim()
+  game.exePath = input.exePath
+  const appId = Number(input.steamAppId)
+  if (Number.isInteger(appId) && appId > 0) game.steamAppId = appId
+  else delete game.steamAppId
+  saveGames(file, games)
+  return { ...game }
 }
 
 export function removeGame(file: string, id: string): boolean {

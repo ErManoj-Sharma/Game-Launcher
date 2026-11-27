@@ -19,6 +19,13 @@ export interface AddGameInput {
   posterPath?: string
 }
 
+export interface UpdateGameInput {
+  id: string
+  name: string
+  exePath: string
+  steamAppId?: number
+}
+
 export interface PlayResult {
   ok: boolean
   error?: string

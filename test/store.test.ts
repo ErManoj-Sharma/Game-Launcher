@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { loadGames, saveGames, slugify, makeId, addGame, removeGame, touchLastPlayed } from '../electron/store'
+import { loadGames, saveGames, slugify, makeId, addGame, removeGame, touchLastPlayed, updateGame } from '../electron/store'
+import type { Game } from '../src/types'
 import {
   artUrls,
   fetchArt,
@@ -76,6 +77,24 @@ describe('store', () => {
     expect(removeGame(file, 'one')).toBe(true)
     expect(loadGames(file).map((g) => g.id)).toEqual(['two'])
     expect(removeGame(file, 'nope')).toBe(false)
+  })
+
+  it('updateGame changes only name, exe and steamAppId and preserves the id and history', () => {
+    const file = tmpFile()
+    const game = addGame(file, { name: 'Hades', exePath: 'C:\\old.exe', steamAppId: 1145360 })
+    const id = game.id
+    const withHistory: Game = { ...game, lastPlayed: 123, args: ['--x'], workingDir: 'C:\\g' }
+    saveGames(file, [withHistory])
+    const updated = updateGame(file, { id, name: 'Hades II', exePath: 'D:\\new.exe', steamAppId: 123 })
+    expect(updated).toEqual({ id, name: 'Hades II', exePath: 'D:\\new.exe', steamAppId: 123, lastPlayed: 123, args: ['--x'], workingDir: 'C:\\g' })
+    expect(loadGames(file)).toEqual([updated])
+  })
+
+  it('updateGame drops an invalid steamAppId and reports unknown ids', () => {
+    const file = tmpFile()
+    const game = addGame(file, { name: 'X', exePath: 'C:\\x.exe', steamAppId: 5 })
+    expect(updateGame(file, { id: game.id, name: 'X', exePath: 'C:\\x.exe', steamAppId: undefined })).toEqual({ id: 'x', name: 'X', exePath: 'C:\\x.exe' })
+    expect(updateGame(file, { id: 'nope', name: 'Y', exePath: 'C:\\y.exe' })).toBeNull()
   })
 
   it('touchLastPlayed updates only the targeted game', () => {
