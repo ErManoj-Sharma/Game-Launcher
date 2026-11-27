@@ -22,14 +22,14 @@ describe('launcher menu', () => {
     expect(html).toContain('aria-haspopup="menu"')
     expect(html).toContain('aria-expanded="false"')
     expect(html).not.toContain('aria-label="Quit launcher"')
-    expect(html).not.toContain('Power off')
+    expect(html).not.toContain('Close launcher')
   })
 
-  it('offers Power off and Update app when open', () => {
+  it('offers Close launcher and Update app when open', () => {
     const html = render(true)
     expect(html).toContain('aria-expanded="true"')
     expect(html).toContain('role="menu"')
-    expect(html).toContain('Power off')
+    expect(html).toContain('Close launcher')
     expect(html).toContain('Update app')
     expect(html).not.toContain('Update available')
   })
