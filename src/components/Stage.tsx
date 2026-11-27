@@ -47,12 +47,12 @@ export function Stage({ game, launching, onPlay, onOptions, onEdit, onSetPoster,
           {game.name}
         </h1>
 
-        <p className="mt-[1.6vh] flex items-center gap-2.5 text-[clamp(13px,1.05vw,17px)] text-white/80">
+        {/* <p className="mt-[1.6vh] flex items-center gap-2.5 text-[clamp(13px,1.05vw,17px)] text-white/80">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="rgba(255,255,255,0.55)" aria-hidden="true">
             <path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           </svg>
           <span className="truncate">{game.exePath}</span>
-        </p>
+        </p> */}
 
         <PlayButton
           disabled={launching}
