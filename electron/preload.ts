@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { AddGameInput, AddResult, GameWithArt, PlayResult, UpdateGameInput } from '../src/types'
+import type { UpdateState } from '../src/update-state'
 
 contextBridge.exposeInMainWorld('api', {
   getGames: (): Promise<GameWithArt[]> => ipcRenderer.invoke('games:get'),
@@ -17,6 +18,12 @@ contextBridge.exposeInMainWorld('api', {
   getIcon: (exePath: string): Promise<string | null> => ipcRenderer.invoke('game:icon', exePath),
   toggleFullscreen: (): Promise<void> => ipcRenderer.invoke('window:toggleFullscreen'),
   quit: (): Promise<void> => ipcRenderer.invoke('app:quit'),
+  getUpdateState: (): Promise<UpdateState> => ipcRenderer.invoke('updates:getState'),
+  checkForUpdates: (): Promise<UpdateState> => ipcRenderer.invoke('updates:check'),
+  installUpdate: (): Promise<void> => ipcRenderer.invoke('updates:install'),
+  onUpdateState: (cb: (state: UpdateState) => void) => {
+    ipcRenderer.on('updates:state', (_event, state: UpdateState) => cb(state))
+  },
   onGamesChanged: (cb: () => void) => {
     ipcRenderer.on('games:changed', () => cb())
   },

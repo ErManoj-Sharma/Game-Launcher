@@ -11,6 +11,8 @@ import { TopBar } from './components/TopBar'
 import { useGames } from './hooks/useGames'
 import { useKeyboardNav } from './hooks/useKeyboardNav'
 import type { GameWithArt } from './types'
+import { initialUpdateState, updateToast } from './update-state'
+import type { UpdateState } from './update-state'
 
 export default function App() {
   const { games, reload } = useGames()
@@ -20,6 +22,8 @@ export default function App() {
   const [editingGame, setEditingGame] = useState<GameWithArt | null>(null)
   const [removingGame, setRemovingGame] = useState<GameWithArt | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [update, setUpdate] = useState<UpdateState>(initialUpdateState)
+  const [launcherMenuOpen, setLauncherMenuOpen] = useState(false)
   const wheelAt = useRef(0)
 
   const game = games.length > 0 ? games[Math.min(index, games.length - 1)] ?? null : null
@@ -35,6 +39,18 @@ export default function App() {
     const t = window.setTimeout(() => setToast(null), 4500)
     return () => window.clearTimeout(t)
   }, [toast])
+
+  useEffect(() => {
+    void window.api.getUpdateState().then(setUpdate)
+    window.api.onUpdateState(setUpdate)
+  }, [])
+
+  const checkUpdate = async () => {
+    const next = await window.api.checkForUpdates()
+    setUpdate(next)
+    const message = updateToast(next)
+    if (message) setToast(message)
+  }
 
   const play = useCallback(
     async (target?: GameWithArt) => {
@@ -87,7 +103,7 @@ export default function App() {
   }
 
   useKeyboardNav({
-    enabled: modal === null,
+    enabled: modal === null && !launcherMenuOpen,
     count: games.length,
     index,
     onMove: move,
@@ -117,7 +133,14 @@ export default function App() {
     <div className="relative h-full w-full overflow-hidden bg-black text-white select-none" onWheel={onWheel}>
       <Background game={game} />
 
-      <TopBar onQuit={() => void window.api.quit()} />
+      <TopBar
+        onQuit={() => void window.api.quit()}
+        menuOpen={launcherMenuOpen}
+        onMenuOpenChange={setLauncherMenuOpen}
+        update={update}
+        onCheckUpdate={() => void checkUpdate()}
+        onInstallUpdate={() => void window.api.installUpdate()}
+      />
 
       <Stage
         game={game}

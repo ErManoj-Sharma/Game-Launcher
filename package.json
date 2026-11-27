@@ -36,6 +36,11 @@
         "to": "seed"
       }
     ],
+    "publish": {
+      "provider": "github",
+      "owner": "ErManoj-Sharma",
+      "repo": "Game-Launcher"
+    },
     "win": {
       "target": [
         "dir",
@@ -66,5 +71,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

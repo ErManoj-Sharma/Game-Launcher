@@ -17,6 +17,7 @@ import {
   missingArt,
 } from './steam-art'
 import type { AddGameInput, ArtKind, Game, GameWithArt, UpdateGameInput } from '../src/types'
+import { checkForUpdates, getUpdateState, initUpdates, installUpdate } from './updates'
 
 app.setName('GameLauncher')
 
@@ -262,6 +263,10 @@ function registerIpc(): void {
   })
 
   ipcMain.handle('app:quit', () => app.quit())
+
+  ipcMain.handle('updates:getState', () => getUpdateState())
+  ipcMain.handle('updates:check', () => checkForUpdates())
+  ipcMain.handle('updates:install', () => installUpdate())
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -285,6 +290,7 @@ if (!app.requestSingleInstanceLock()) {
     seedIfEmpty()
     registerIpc()
     createWindow()
+    initUpdates(() => win)
 
     for (const game of loadGames(GAMES_FILE)) {
       if (game.steamAppId) fetchArtInBackground(game.id, game.steamAppId)

@@ -1,3 +1,5 @@
+import type { UpdateState } from './update-state'
+
 export type ArtKind = 'poster' | 'logo' | 'hero'
 
 export interface Game {
@@ -52,6 +54,10 @@ export interface Api {
   getIcon(exePath: string): Promise<string | null>
   toggleFullscreen(): Promise<void>
   quit(): Promise<void>
+  getUpdateState(): Promise<UpdateState>
+  checkForUpdates(): Promise<UpdateState>
+  installUpdate(): Promise<void>
+  onUpdateState(cb: (state: UpdateState) => void): void
   onGamesChanged(cb: () => void): void
   onLaunchError(cb: (message: string) => void): void
 }

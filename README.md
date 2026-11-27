@@ -49,3 +49,12 @@ docker run --rm -v "$PWD:/project" electronuserland/builder:wine chown -R "$(id 
 ```
 
 `npm run fetch-art -- <steamAppId> <gameId>` refreshes cover art into `data/assets`.
+
+## Publishing an update
+
+1. Bump `version` in `package.json` and commit the change.
+2. Push a matching tag, e.g. `git tag 1.0.1 && git push origin 1.0.1` (a leading `v` works too).
+3. The `Release` GitHub Action builds the Windows installer and uploads it with `latest.yml` to that release.
+4. Installed copies detect the new release on startup, download it quietly, and show a bell on **Update app**; one click applies it. Nothing installs without that click.
+
+Installs made from `1.0.0` have no update feed baked in, so they need **one manual install** of the first update-enabled release. All later releases update from inside the app.

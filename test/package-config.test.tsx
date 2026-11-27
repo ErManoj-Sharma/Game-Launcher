@@ -3,13 +3,25 @@ import path from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { TopBar } from '../src/components/TopBar'
+import { initialUpdateState } from '../src/update-state'
 
 const root = process.cwd()
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 
 describe('windows packaging', () => {
   it('renders the visible app name as Game launcher', () => {
-    expect(renderToStaticMarkup(<TopBar onQuit={() => {}} />)).toContain('>Game launcher<')
+    expect(
+      renderToStaticMarkup(
+        <TopBar
+          onQuit={() => {}}
+          menuOpen={false}
+          onMenuOpenChange={() => {}}
+          update={initialUpdateState}
+          onCheckUpdate={() => {}}
+          onInstallUpdate={() => {}}
+        />
+      )
+    ).toContain('>Game launcher<')
   })
 
   it('builds a guided NSIS installer alongside the unpacked app', () => {
