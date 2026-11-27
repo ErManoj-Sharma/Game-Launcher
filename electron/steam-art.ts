@@ -68,6 +68,18 @@ export function clearCustomPoster(dir: string, id: string): boolean {
   return ok
 }
 
+export function clearArt(dir: string, id: string): boolean {
+  let ok = true
+  for (const kind of ART_KINDS) {
+    try {
+      fs.unlinkSync(path.join(dir, artFile(id, kind)))
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') ok = false
+    }
+  }
+  return ok
+}
+
 export function artUrls(appid: number): Record<ArtKind, string> {
   return {
     poster: `${BASE}/${appid}/${REMOTE.poster}`,

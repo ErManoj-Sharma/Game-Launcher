@@ -15,6 +15,7 @@ import {
   isPosterPath,
   isValidGameId,
   replaceCustomPoster,
+  clearArt,
 } from '../electron/steam-art'
 
 function tmpFile() {
@@ -148,6 +149,16 @@ describe('steam-art', () => {
     expect(result.ok).toBe(false)
     expect(result.errors).toHaveLength(3)
     expect(missingArt(dir, 'rdr')).toEqual(ART_KINDS)
+  })
+
+  it('clearArt removes cached art for one game and ignores missing files', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clear-art-'))
+    for (const kind of ART_KINDS) fs.writeFileSync(path.join(dir, artFile('rdr', kind)), 'x')
+    fs.writeFileSync(path.join(dir, artFile('other', 'poster')), 'keep')
+    expect(clearArt(dir, 'rdr')).toBe(true)
+    expect(missingArt(dir, 'rdr')).toEqual(ART_KINDS)
+    expect(fs.existsSync(path.join(dir, artFile('other', 'poster')))).toBe(true)
+    expect(clearArt(dir, 'rdr')).toBe(true)
   })
 
   it('findCustomPoster returns the custom file when present and null otherwise', () => {
