@@ -16,7 +16,8 @@ export default function App() {
   const { games, reload } = useGames()
   const [index, setIndex] = useState(0)
   const [launching, setLaunching] = useState(false)
-  const [modal, setModal] = useState<'add' | 'remove' | null>(null)
+  const [modal, setModal] = useState<'add' | 'edit' | 'remove' | null>(null)
+  const [editingGame, setEditingGame] = useState<GameWithArt | null>(null)
   const [removingGame, setRemovingGame] = useState<GameWithArt | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const wheelAt = useRef(0)
@@ -61,6 +62,11 @@ export default function App() {
   const askRemove = (g: GameWithArt) => {
     setRemovingGame(g)
     setModal('remove')
+  }
+
+  const askEdit = (g: GameWithArt) => {
+    setEditingGame(g)
+    setModal('edit')
   }
 
   const setPoster = async (g: GameWithArt) => {
@@ -118,6 +124,7 @@ export default function App() {
         launching={launching}
         onPlay={(g) => void play(g)}
         onOptions={askRemove}
+        onEdit={askEdit}
         onSetPoster={(g) => void setPoster(g)}
         onClearPoster={(g) => void clearPoster(g)}
         onOpenLocation={(g) => void openLocation(g)}
@@ -145,7 +152,9 @@ export default function App() {
       )}
 
       <AddGameModal
-        open={modal === 'add'}
+        key={modal === 'edit' ? editingGame?.id ?? 'edit' : 'add'}
+        open={modal === 'add' || modal === 'edit'}
+        game={modal === 'edit' ? editingGame : undefined}
         onClose={() => setModal(null)}
         onSaved={async () => {
           await reload()

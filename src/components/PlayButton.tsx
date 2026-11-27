@@ -7,6 +7,7 @@ interface PlayButtonProps {
   launching: boolean
   onPlay: () => void
   onOptions: () => void
+  onEdit: () => void
   onPoster: () => void
   onClearPoster: () => void
   onOpenLocation: () => void
@@ -18,6 +19,7 @@ export function PlayButton({
   launching,
   onPlay,
   onOptions,
+  onEdit,
   onPoster,
   onClearPoster,
   onOpenLocation,
@@ -98,6 +100,9 @@ export function PlayButton({
                 Use default art
               </button>
             )}
+            <button type="button" role="menuitem" className={item} onClick={choose(onEdit)}>
+              Edit game
+            </button>
             <button type="button" role="menuitem" className={item} onClick={choose(onOptions)}>
               Delete
             </button>

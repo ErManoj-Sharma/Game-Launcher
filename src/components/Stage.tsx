@@ -8,6 +8,7 @@ interface StageProps {
   launching: boolean
   onPlay: (game: GameWithArt) => void
   onOptions: (game: GameWithArt) => void
+  onEdit: (game: GameWithArt) => void
   onSetPoster: (game: GameWithArt) => void
   onClearPoster: (game: GameWithArt) => void
   onOpenLocation: (game: GameWithArt) => void
@@ -23,7 +24,7 @@ function lastPlayedLabel(ts?: number): string {
   return `Last Played ${days} Days Ago`
 }
 
-export function Stage({ game, launching, onPlay, onOptions, onSetPoster, onClearPoster, onOpenLocation }: StageProps) {
+export function Stage({ game, launching, onPlay, onOptions, onEdit, onSetPoster, onClearPoster, onOpenLocation }: StageProps) {
   if (!game) return null
 
   return (
@@ -58,6 +59,7 @@ export function Stage({ game, launching, onPlay, onOptions, onSetPoster, onClear
           launching={launching}
           onPlay={() => onPlay(game)}
           onOptions={() => onOptions(game)}
+          onEdit={() => onEdit(game)}
           onPoster={() => onSetPoster(game)}
           onClearPoster={() => onClearPoster(game)}
           onOpenLocation={() => onOpenLocation(game)}
