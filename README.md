@@ -52,9 +52,8 @@ docker run --rm -v "$PWD:/project" electronuserland/builder:wine chown -R "$(id 
 
 ## Publishing an update
 
-1. Bump `version` in `package.json` and commit the change.
-2. Push a matching tag, e.g. `git tag 1.0.1 && git push origin 1.0.1` (a leading `v` works too).
-3. The `Release` GitHub Action builds the Windows installer and uploads it with `latest.yml` to that release.
-4. Installed copies detect the new release on startup, download it quietly, and show a bell on **Update app**; one click applies it. Nothing installs without that click.
+See [docs/RELEASE.md](docs/RELEASE.md) for the full version-bump procedure, release checklist, and troubleshooting.
 
-Installs made from `1.0.0` have no update feed baked in, so they need **one manual install** of the first update-enabled release. All later releases update from inside the app.
+Short version: bump `package.json` with `npm version <new> --no-git-tag-version`, commit and push, then push a matching `v<new>` tag. The `Release` action builds the installer and uploads `latest.yml`; installed copies show a bell and install only when you click **Update app**.
+
+Installs made from the original `1.0.0` release have no update feed baked in, so they need **one manual install** of the first update-enabled release. All later releases update from inside the app.

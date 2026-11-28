@@ -39,7 +39,8 @@
     "publish": {
       "provider": "github",
       "owner": "ErManoj-Sharma",
-      "repo": "Game-Launcher"
+      "repo": "Game-Launcher",
+      "releaseType": "release"
     },
     "win": {
       "target": [

@@ -35,6 +35,13 @@ describe('windows packaging', () => {
     expect(pkg.scripts['package:installer']).toContain('--win nsis')
   })
 
+  it('publishes full GitHub releases with update metadata', () => {
+    expect(pkg.build.publish.provider).toBe('github')
+    expect(pkg.build.publish.owner).toBe('ErManoj-Sharma')
+    expect(pkg.build.publish.repo).toBe('Game-Launcher')
+    expect(pkg.build.publish.releaseType).toBe('release')
+  })
+
   it('ships the header gamepad as the app icon', () => {
     const svg = fs.readFileSync(path.join(root, 'build/icon.svg'), 'utf8')
     expect(svg).toContain('viewBox="0 -8 48 48"')
