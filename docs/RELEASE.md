@@ -26,8 +26,6 @@ A release is only usable by the updater when it contains **`latest.yml`** and th
 
 Use this whenever feature code is committed and you want users to download it. Replace `1.0.2` with the next version everywhere. The current version is `1.0.1`.
 
-**Before you start:** if installs on `1.0.1` still fail with a `latest.yml` 404, do the one-time repair in [Repairing the current 1.0.1 release](#repairing-the-current-101-release) first. Otherwise those users will not see your new version.
-
 ### 1. Push the feature code
 
 ```bash
@@ -83,7 +81,7 @@ git push origin v1.0.2
 
 Pushing the tag triggers the `Release` GitHub Action. It checks that the tag matches `package.json`, runs `npm ci`, builds the app, and publishes a full GitHub release with the installer, its blockmap, and `latest.yml`.
 
-**Do not pre-create and publish the release in the GitHub UI.** electron-builder sees an already-published release for that version and skips uploading `latest.yml`. That is exactly what broke the 1.0.1 release. If you must create a release first, leave it as a **draft**.
+**Do not pre-create and publish the release in the GitHub UI.** electron-builder sees an already-published release for that version and skips uploading `latest.yml`, which breaks in-app updates. If you must create a release first, leave it as a **draft**.
 
 ### 6. Watch the workflow finish
 
@@ -133,32 +131,12 @@ Dev builds (`npm start`) never check for updates — test with an installed buil
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `latest.yml` 404 in the app | Release was created/published manually, so the workflow skipped uploads | Upload `latest.yml` to that release (see below) for this version; for future versions, only push the tag |
+| `latest.yml` 404 in the app | Release was created/published manually, so the workflow skipped uploads | Push only the tag and let the workflow create the release; for a broken release, upload `latest.yml` to it |
 | Update found but download 404 | Installer on GitHub has a different name than the `url` in `latest.yml` | Upload the installer under the exact name written in `latest.yml` |
 | Workflow succeeded but release has no assets | Release already published before the workflow ran | Same as above; never pre-publish the release |
 | Workflow says tag does not match package version | Tag and `package.json` differ (e.g. `v1.0.2` vs `1.0.1`) | Delete the wrong tag, bump the version, push a matching tag |
 | No bell in a dev build | Dev builds deliberately skip update checks | Test with an installed NSIS build, not `npm start` |
 | Old 1.0.0 install never checks | It has no update feed baked in | Manually install one update-enabled release |
-
-## Repairing the current 1.0.1 release
-
-The published `1.0.1` release contains only `Game.launcher.Setup.1.0.1.exe` and no `latest.yml`. To repair it locally:
-
-```bash
-gh auth login
-gh release upload 1.0.1 release/latest.yml --clobber
-gh release upload 1.0.1 "release/Game-launcher-Setup-1.0.1.exe" --clobber
-```
-
-`release/latest.yml` references `Game-launcher-Setup-1.0.1.exe`, so the second command must use that exact filename. The old dotted-name asset can stay; it is harmless.
-
-Verify:
-
-```bash
-curl -L https://github.com/ErManoj-Sharma/Game-Launcher/releases/download/1.0.1/latest.yml
-```
-
-It must print `version: 1.0.1` and a `url` matching the uploaded installer name. After that, restart the installed app and check **Update app** again.
 
 ## Where the files live
 
