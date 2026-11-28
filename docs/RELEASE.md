@@ -22,11 +22,23 @@ The workflow accepts `1.0.2` or `v1.0.2` as the tag, but **use `v1.0.2`** so the
 
 A release is only usable by the updater when it contains **`latest.yml`** and the installer file named in that YAML. An installer alone is not enough.
 
-## Normal release procedure
+## Pushing a new feature (step by step)
 
-Run these from WSL in `/home/manoj/launcher`. Replace `1.0.2` with your new version.
+Use this whenever feature code is committed and you want users to download it. Replace `1.0.2` with the next version everywhere. The current version is `1.0.1`.
 
-### 1. Bump the version
+**Before you start:** if installs on `1.0.1` still fail with a `latest.yml` 404, do the one-time repair in [Repairing the current 1.0.1 release](#repairing-the-current-101-release) first. Otherwise those users will not see your new version.
+
+### 1. Push the feature code
+
+```bash
+cd /home/manoj/launcher
+git status -sb
+git push origin master
+```
+
+`git status -sb` should be clean — no uncommitted files.
+
+### 2. Bump the version
 
 ```bash
 npm version 1.0.2 --no-git-tag-version
@@ -36,11 +48,12 @@ This updates both `package.json` and `package-lock.json`. Do **not** run plain `
 
 Never edit `version` by hand in only one file — the lockfile must match.
 
-### 2. Verify locally
+### 3. Verify locally
 
 ```bash
 npm test
 npm run typecheck
+npm run build:app
 npm run package:win
 ```
 
@@ -53,7 +66,7 @@ docker run --rm -v "$PWD:/project" electronuserland/builder:wine \
   chown -R "$(id -u):$(id -g)" /project/dist /project/release
 ```
 
-### 3. Commit and push the source
+### 4. Commit and push the bump
 
 ```bash
 git add package.json package-lock.json
@@ -61,7 +74,7 @@ git commit -m "chore: bump version to 1.0.2"
 git push origin master
 ```
 
-### 4. Push the tag — do not create the GitHub release manually
+### 5. Push the tag — this publishes the release
 
 ```bash
 git tag v1.0.2
@@ -72,7 +85,18 @@ Pushing the tag triggers the `Release` GitHub Action. It checks that the tag mat
 
 **Do not pre-create and publish the release in the GitHub UI.** electron-builder sees an already-published release for that version and skips uploading `latest.yml`. That is exactly what broke the 1.0.1 release. If you must create a release first, leave it as a **draft**.
 
-### 5. Verify the published release
+### 6. Watch the workflow finish
+
+Open <https://github.com/ErManoj-Sharma/Game-Launcher/actions/workflows/release.yml>, or from WSL:
+
+```bash
+gh run list --workflow=release.yml --limit 3
+gh run watch
+```
+
+The run must show **success** for the commit from step 4. No token setup is needed — the workflow uses the repository's `GITHUB_TOKEN`.
+
+### 7. Verify the published release
 
 Open <https://github.com/ErManoj-Sharma/Game-Launcher/releases/latest> and confirm:
 
@@ -88,11 +112,15 @@ curl -s https://api.github.com/repos/ErManoj-Sharma/Game-Launcher/releases/lates
 curl -L https://github.com/ErManoj-Sharma/Game-Launcher/releases/latest/download/latest.yml
 ```
 
-The second command must print `version: 1.0.2`.
+The second command must print `version: 1.0.2`. A green workflow run alone is not enough — always check these assets.
 
-### 6. Verify in the app on Windows
+### 8. Verify in the app on Windows
 
-Open the installed app. Within a few seconds the ⋮ menu's **Update app** row should show a bell if a newer version was published. Clicking it installs with no second installer dialog. With no newer release it shows “You're up to date.”
+1. Download the installer from <https://github.com/ErManoj-Sharma/Game-Launcher/releases/latest> and install it over the old version.
+2. Open the app: the ⋮ menu's **Update app** row should say “You're up to date.”
+3. On an older installed copy, a bell appears and one click installs the new version. Nothing installs automatically.
+
+Dev builds (`npm start`) never check for updates — test with an installed build.
 
 ## Important rules
 
