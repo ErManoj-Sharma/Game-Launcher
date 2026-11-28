@@ -16,8 +16,9 @@ import {
   isValidGameId,
   missingArt,
 } from './steam-art'
-import type { AddGameInput, ArtKind, Game, GameWithArt, UpdateGameInput } from '../src/types'
+import type { AddGameInput, ArtKind, Game, GameWithArt, PlayResult, UpdateGameInput } from '../src/types'
 import { checkForUpdates, getUpdateState, initUpdates, installUpdate } from './updates'
+import { playIdFromArgs, recentGamesCategory } from './jump-list'
 
 app.setName('GameLauncher')
 
@@ -120,6 +121,50 @@ function createWindow(): void {
   })
 }
 
+function refreshJumpList(): void {
+  if (process.platform !== 'win32') return
+  const removedIds = app
+    .getJumpListSettings()
+    .removedItems.map((item) => playIdFromArgs([item.args ?? '']))
+    .filter((id): id is string => id !== null)
+  const category = recentGamesCategory(loadGames(GAMES_FILE), (p) => fs.existsSync(p), removedIds)
+  app.setJumpList(category ? [category] : null)
+}
+
+function playGameById(id: string): PlayResult {
+  const game = loadGames(GAMES_FILE).find((g) => g.id === id)
+  if (!game) return { ok: false, error: 'That game is no longer in the list.' }
+  if (!fs.existsSync(game.exePath)) {
+    return { ok: false, error: `${path.basename(game.exePath)} not found — it may have moved.` }
+  }
+
+  const exeName = path.basename(game.exePath)
+  try {
+    const child = spawn(game.exePath, game.args ?? [], {
+      cwd: game.workingDir ?? path.dirname(game.exePath),
+      detached: true,
+      stdio: 'ignore',
+    })
+    child.on('error', (err: NodeJS.ErrnoException) => {
+      // Some games refuse to start without elevation; hand those to the shell.
+      if (err.code === 'EACCES' || err.code === 'EFTYPE') {
+        void shell.openPath(game.exePath)
+        return
+      }
+      win?.show()
+      win?.webContents.send('launch:error', `Could not start ${exeName}: ${err.message}`)
+    })
+    child.unref()
+  } catch (err) {
+    return { ok: false, error: `Could not start ${exeName}: ${(err as Error).message}` }
+  }
+
+  touchLastPlayed(GAMES_FILE, id)
+  refreshJumpList()
+  setTimeout(() => win?.minimize(), 800)
+  return { ok: true }
+}
+
 function registerIpc(): void {
   ipcMain.handle('games:get', () => getGames())
 
@@ -169,6 +214,7 @@ function registerIpc(): void {
       if (game.steamAppId) fetchArtInBackground(id, game.steamAppId)
     }
     win?.webContents.send('games:changed')
+    refreshJumpList()
     return { ok: true, game: withArt(game) }
   })
 
@@ -188,42 +234,14 @@ function registerIpc(): void {
   ipcMain.handle('games:remove', (_event, id: string) => {
     if (typeof id !== 'string') return false
     const removed = removeGame(GAMES_FILE, id)
-    if (removed) win?.webContents.send('games:changed')
+    if (removed) {
+      win?.webContents.send('games:changed')
+      refreshJumpList()
+    }
     return removed
   })
 
-  ipcMain.handle('games:play', (_event, id: string) => {
-    const game = loadGames(GAMES_FILE).find((g) => g.id === id)
-    if (!game) return { ok: false, error: 'That game is no longer in the list.' }
-    if (!fs.existsSync(game.exePath)) {
-      return { ok: false, error: `${path.basename(game.exePath)} not found — it may have moved.` }
-    }
-
-    const exeName = path.basename(game.exePath)
-    try {
-      const child = spawn(game.exePath, game.args ?? [], {
-        cwd: game.workingDir ?? path.dirname(game.exePath),
-        detached: true,
-        stdio: 'ignore',
-      })
-      child.on('error', (err: NodeJS.ErrnoException) => {
-        // Some games refuse to start without elevation; hand those to the shell.
-        if (err.code === 'EACCES' || err.code === 'EFTYPE') {
-          void shell.openPath(game.exePath)
-          return
-        }
-        win?.show()
-        win?.webContents.send('launch:error', `Could not start ${exeName}: ${err.message}`)
-      })
-      child.unref()
-    } catch (err) {
-      return { ok: false, error: `Could not start ${exeName}: ${(err as Error).message}` }
-    }
-
-    touchLastPlayed(GAMES_FILE, id)
-    setTimeout(() => win?.minimize(), 800)
-    return { ok: true }
-  })
+  ipcMain.handle('games:play', (_event, id: string) => playGameById(id))
 
   ipcMain.handle('games:openLocation', async (_event, id: string) => {
     const game = loadGames(GAMES_FILE).find((g) => g.id === id)
@@ -272,7 +290,12 @@ function registerIpc(): void {
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_event, argv) => {
+    const playId = playIdFromArgs(argv)
+    if (playId) {
+      playGameById(playId)
+      return
+    }
     if (!win) return
     if (win.isMinimized()) win.restore()
     win.show()
@@ -280,6 +303,19 @@ if (!app.requestSingleInstanceLock()) {
   })
 
   app.whenReady().then(() => {
+    seedIfEmpty()
+    const playId = playIdFromArgs(process.argv)
+    if (playId) {
+      try {
+        playGameById(playId)
+      } finally {
+        app.quit()
+      }
+      return
+    }
+
+    refreshJumpList()
+
     protocol.handle('gl-asset', (request) => {
       const name = path.basename(decodeURIComponent(new URL(request.url).pathname))
       const file = path.join(ASSETS_DIR, name)
@@ -287,7 +323,6 @@ if (!app.requestSingleInstanceLock()) {
       return net.fetch(pathToFileURL(file).toString())
     })
 
-    seedIfEmpty()
     registerIpc()
     createWindow()
     initUpdates(() => win)
