@@ -1,6 +1,6 @@
 {
   "name": "game-launcher",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "PS5-style game launcher for Windows",
   "main": "dist-electron/main.js",

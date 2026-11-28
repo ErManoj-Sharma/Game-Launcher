@@ -24,7 +24,7 @@ A release is only usable by the updater when it contains **`latest.yml`** and th
 
 ## Pushing a new feature (step by step)
 
-Use this whenever feature code is committed and you want users to download it. Replace `1.0.2` with the next version everywhere. The current version is `1.0.1`.
+Use this whenever feature code is committed and you want users to download it. Replace `1.0.2` with the next version everywhere. The current version is `1.0.2`.
 
 ### 1. Push the feature code
 

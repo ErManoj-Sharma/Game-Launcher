@@ -4,8 +4,8 @@ PS5-style fullscreen launcher for local Windows games. Arrow keys / wheel / mous
 
 ## Install on Windows (no Node needed)
 
-1. Copy `release/Game launcher Setup 1.0.1.exe` from WSL to Windows, for example to your Desktop:
-   - From PowerShell: `Copy-Item '\\wsl.localhost\Ubuntu\home\manoj\launcher\release\Game launcher Setup 1.0.1.exe' "$env:USERPROFILE\Desktop"`
+1. Copy `release/Game launcher Setup 1.0.2.exe` from WSL to Windows, for example to your Desktop:
+   - From PowerShell: `Copy-Item '\\wsl.localhost\Ubuntu\home\manoj\launcher\release\Game launcher Setup 1.0.2.exe' "$env:USERPROFILE\Desktop"`
 2. Double-click the installer and choose an install folder. Desktop and Start-menu shortcuts are created.
 3. Open **Game launcher** from the desktop or Start menu.
 
@@ -28,7 +28,7 @@ npm start          # builds renderer + electron main, then opens the window
 npm test               # vitest
 npm run typecheck      # tsc --noEmit
 npm run package:win    # rebuild and produce release/win-unpacked
-npm run package:installer  # rebuild and produce release/Game launcher Setup 1.0.1.exe
+npm run package:installer  # rebuild and produce release/Game launcher Setup 1.0.2.exe
 ```
 
 The installer needs NSIS/Wine; from WSL it is built with:
